@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -5,172 +6,674 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PWS Zwaartekracht – Simulatie</title>
 <style>
-:root{--bg:#0b1020;--panel:#131c31;--panel2:#192641;--line:#2a3a5b;--text:#eef4ff;--muted:#a9b8d2;--blue:#69a7ff;--cyan:#5eead4;--orange:#ffbd69;--green:#8ce5a2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#182b4b 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
-header{padding:34px 20px 24px;text-align:center}header .tag{display:inline-block;color:var(--cyan);border:1px solid #28665f;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;letter-spacing:.04em}h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:14px 0 10px}header p{max-width:760px;margin:auto;color:var(--muted)}
-main{max-width:1180px;margin:0 auto;padding:0 18px 48px}.grid{display:grid;grid-template-columns: minmax(290px, .9fr) minmax(320px,1.3fr);gap:18px}.panel{background:linear-gradient(160deg,var(--panel),#10182b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px #0003}.panel h2{margin:0 0 14px;font-size:20px}.sub{color:var(--muted);font-size:14px;margin-top:-8px;margin-bottom:16px}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.preset{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 11px;border-radius:10px;cursor:pointer;font-weight:650}.preset:hover,.preset.active{border-color:var(--blue);background:#20385e}
-.control{padding:13px 0;border-top:1px solid #263653}.control:first-of-type{border-top:0}.control-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.control label{font-weight:650}.value{color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:750}.control input{width:100%;margin:12px 0 2px;accent-color:var(--blue);cursor:pointer}.range{display:flex;justify-content:space-between;color:#8495b3;font-size:12px}.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#0d1629;border:1px solid #263653;border-radius:14px;padding:14px}.metric .k{color:var(--muted);font-size:13px}.metric .v{font-size:clamp(21px,3vw,29px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.metric .u{font-size:12px;color:var(--muted)}
-.visual{margin-top:16px;background:linear-gradient(180deg,#0d1a31,#10182a);border:1px solid #263653;border-radius:14px;overflow:hidden}.visual-head{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;color:var(--muted);font-size:13px}.visual svg{display:block;width:100%;height:auto;max-height:300px}
-.explain{margin-top:14px;padding:13px 14px;border-left:3px solid var(--cyan);background:#102638;border-radius:8px;color:#d9e8f7;font-size:14px}
-.formula{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.formula span{background:#0d1629;border:1px solid #263653;border-radius:9px;padding:8px 11px;font-size:14px}
-.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.wide{margin-top:18px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #293957;white-space:nowrap}th{color:#b9c9e2;font-size:12px;text-transform:uppercase;letter-spacing:.04em}td{font-variant-numeric:tabular-nums}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--blue);color:#071326}.btn.secondary{background:#253653;color:var(--text);border:1px solid #3a4d70}.btn.green{background:var(--green);color:#082014}.btn:disabled{opacity:.45;cursor:not-allowed}.note{font-size:13px;color:var(--muted)}.section-title{margin:28px 0 12px;font-size:23px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.step b{color:var(--cyan);display:block;margin-bottom:5px}.footer{text-align:center;color:#7183a3;font-size:12px;padding:25px}
-@media(max-width:800px){.grid,.bottom{grid-template-columns:1fr}.steps{grid-template-columns:1fr}} 
+:root {
+  --bg:#0b1020;
+  --panel:#131c31;
+  --panel2:#192641;
+  --line:#2a3a5b;
+  --text:#eef4ff;
+  --muted:#a9b8d2;
+  --blue:#69a7ff;
+  --cyan:#5eead4;
+  --green:#8ce5a2;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 20% 0%,#182b4b 0,transparent 42%),var(--bg);
+  color:var(--text);
+  font:16px/1.5 system-ui,Arial,sans-serif;
+}
+header {
+  padding:35px 20px 25px;
+  text-align:center;
+}
+.tag {
+  display:inline-block;
+  color:var(--cyan);
+  border:1px solid #28665f;
+  border-radius:99px;
+  padding:4px 12px;
+  font-size:13px;
+  font-weight:bold;
+}
+h1 {
+  font-size:clamp(28px,5vw,44px);
+  line-height:1.1;
+  margin:15px 0 10px;
+}
+header p {
+  max-width:760px;
+  margin:auto;
+  color:var(--muted);
+}
+main {
+  max-width:1180px;
+  margin:auto;
+  padding:0 18px 48px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:minmax(290px,.9fr) minmax(320px,1.3fr);
+  gap:18px;
+}
+.panel {
+  background:linear-gradient(160deg,var(--panel),#10182b);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 12px 32px #0003;
+}
+.panel h2 { margin:0 0 14px;font-size:20px; }
+.sub {
+  color:var(--muted);
+  font-size:14px;
+  margin-top:-8px;
+  margin-bottom:16px;
+}
+.presets {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.preset {
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  padding:8px 11px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:650;
+}
+.preset:hover,.preset.active {
+  border-color:var(--blue);
+  background:#20385e;
+}
+.control {
+  padding:13px 0;
+  border-top:1px solid #263653;
+}
+.control-head {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+}
+.control label { font-weight:650; }
+.value {
+  color:var(--cyan);
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+}
+.control input {
+  width:100%;
+  margin:12px 0 2px;
+  accent-color:var(--blue);
+  cursor:pointer;
+}
+.range {
+  display:flex;
+  justify-content:space-between;
+  color:#8495b3;
+  font-size:12px;
+}
+.hint {
+  font-size:13px;
+  color:var(--muted);
+  margin:4px 0 0;
+}
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.metric {
+  background:#0d1629;
+  border:1px solid #263653;
+  border-radius:14px;
+  padding:14px;
+}
+.metric .k { color:var(--muted);font-size:13px; }
+.metric .v {
+  font-size:clamp(21px,3vw,29px);
+  font-weight:800;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+.metric .u { font-size:12px;color:var(--muted); }
+.visual {
+  margin-top:16px;
+  background:linear-gradient(180deg,#0d1a31,#10182a);
+  border:1px solid #263653;
+  border-radius:14px;
+  overflow:hidden;
+}
+.visual-head {
+  display:flex;
+  justify-content:space-between;
+  padding:12px 14px;
+  color:var(--muted);
+  font-size:13px;
+}
+.visual svg {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.explain {
+  margin-top:14px;
+  padding:13px 14px;
+  border-left:3px solid var(--cyan);
+  background:#102638;
+  border-radius:8px;
+  color:#d9e8f7;
+  font-size:14px;
+}
+.formula {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+}
+.formula span {
+  background:#0d1629;
+  border:1px solid #263653;
+  border-radius:9px;
+  padding:8px 11px;
+  font-size:14px;
+}
+.bottom {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-top:18px;
+}
+.wide { margin-top:18px; }
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+  font-size:14px;
+}
+th,td {
+  text-align:left;
+  padding:10px 12px;
+  border-bottom:1px solid #293957;
+  white-space:nowrap;
+}
+th {
+  color:#b9c9e2;
+  font-size:12px;
+  text-transform:uppercase;
+}
+td { font-variant-numeric:tabular-nums; }
+.actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:14px 0;
+}
+.btn {
+  border:0;
+  border-radius:10px;
+  padding:10px 14px;
+  font-weight:750;
+  cursor:pointer;
+  background:var(--blue);
+  color:#071326;
+}
+.btn.secondary {
+  background:#253653;
+  color:var(--text);
+  border:1px solid #3a4d70;
+}
+.btn.green { background:var(--green);color:#082014; }
+.note { font-size:13px;color:var(--muted); }
+.section-title { margin:28px 0 12px;font-size:23px; }
+.steps {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.step {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+}
+.step b {
+  color:var(--cyan);
+  display:block;
+  margin-bottom:5px;
+}
+.footer {
+  text-align:center;
+  color:#7183a3;
+  font-size:12px;
+  padding:25px;
+}
+@media(max-width:800px) {
+  .grid,.bottom { grid-template-columns:1fr; }
+  .steps { grid-template-columns:1fr; }
+}
 </style>
 </head>
+
 <body>
 <header>
   <span class="tag">PWS ZWAARTEKRACHT</span>
   <h1>Ontdek wat zwaartekracht bepaalt</h1>
-  <p>Verander de massa en grootte van een planeet. Bekijk wat er gebeurt met de dichtheid, de zwaartekracht aan het oppervlak en het gewicht van een voorwerp.</p>
+  <p>
+    Verander de massa en grootte van een planeet.
+    Bekijk wat er gebeurt met de dichtheid, de zwaartekracht
+    aan het oppervlak en het gewicht van een voorwerp.
+  </p>
 </header>
+
 <main>
 <div class="grid">
+
 <section class="panel">
   <h2>1. Stel je planeet in</h2>
   <p class="sub">Kies een voorbeeld of beweeg de schuifjes.</p>
-  <div class="presets" id="presets">
+
+  <div class="presets">
     <button class="preset active" data-preset="aarde">Aarde</button>
     <button class="preset" data-preset="mars">Mars</button>
     <button class="preset" data-preset="jupiter">Jupiter</button>
     <button class="preset" data-preset="licht">Lichte grote planeet</button>
     <button class="preset" data-preset="zwaar">Zware kleine planeet</button>
   </div>
+
   <div class="control">
-    <div class="control-head"><label for="planetMass">Massa van de planeet</label><span class="value" id="planetMassVal">1,00 × aarde</span></div>
+    <div class="control-head">
+      <label for="planetMass">Massa van de planeet</label>
+      <span class="value" id="planetMassVal">1,00 × aarde</span>
+    </div>
     <input id="planetMass" type="range" min="0.1" max="10" step="0.05" value="1">
     <div class="range"><span>0,1 × aarde</span><span>10 × aarde</span></div>
     <p class="hint">Hoeveel massa heeft de planeet vergeleken met de aarde?</p>
   </div>
+
   <div class="control">
-    <div class="control-head"><label for="planetRadius">Straal van de planeet</label><span class="value" id="planetRadiusVal">1,00 × aarde</span></div>
+    <div class="control-head">
+      <label for="planetRadius">Straal van de planeet</label>
+      <span class="value" id="planetRadiusVal">1,00 × aarde</span>
+    </div>
     <input id="planetRadius" type="range" min="0.4" max="3" step="0.05" value="1">
     <div class="range"><span>0,4 × aarde</span><span>3 × aarde</span></div>
     <p class="hint">De straal is de afstand van het middelpunt tot het oppervlak.</p>
   </div>
+
   <div class="control">
-    <div class="control-head"><label for="objectMass">Massa van het voorwerp</label><span class="value" id="objectMassVal">10 kg</span></div>
+    <div class="control-head">
+      <label for="objectMass">Massa van het voorwerp</label>
+      <span class="value" id="objectMassVal">10 kg</span>
+    </div>
     <input id="objectMass" type="range" min="1" max="200" step="1" value="10">
     <div class="range"><span>1 kg</span><span>200 kg</span></div>
     <p class="hint">Dit voorwerp nemen we mee naar de gekozen planeet.</p>
   </div>
-  <div class="actions"><button class="btn secondary" id="reset">Herstel aarde</button></div>
+
+  <div class="actions">
+    <button class="btn secondary" id="reset">Herstel aarde</button>
+  </div>
 </section>
+
 <section class="panel">
   <h2>2. Bekijk de uitkomsten</h2>
   <p class="sub">De waarden veranderen meteen als je een schuifje beweegt.</p>
+
   <div class="metrics">
-    <div class="metric"><div class="k">Zwaarteveldsterkte (g)</div><div class="v" id="gOut">9,81</div><div class="u">N/kg</div></div>
-    <div class="metric"><div class="k">Gewicht van het voorwerp</div><div class="v" id="weightOut">98,1</div><div class="u">N (newton)</div></div>
-    <div class="metric"><div class="k">Gemiddelde dichtheid</div><div class="v" id="densityOut">5.514</div><div class="u">kg/m³</div></div>
-    <div class="metric"><div class="k">Volume van de planeet</div><div class="v" id="volumeOut">1,00</div><div class="u">× volume aarde</div></div>
+    <div class="metric">
+      <div class="k">Zwaarteveldsterkte (g)</div>
+      <div class="v" id="gOut">9,81</div>
+      <div class="u">N/kg</div>
+    </div>
+    <div class="metric">
+      <div class="k">Gewicht van het voorwerp</div>
+      <div class="v" id="weightOut">98,1</div>
+      <div class="u">N (newton)</div>
+    </div>
+    <div class="metric">
+      <div class="k">Gemiddelde dichtheid</div>
+      <div class="v" id="densityOut">5.514</div>
+      <div class="u">kg/m³</div>
+    </div>
+    <div class="metric">
+      <div class="k">Volume van de planeet</div>
+      <div class="v" id="volumeOut">1,00</div>
+      <div class="u">× volume aarde</div>
+    </div>
   </div>
+
   <div class="visual">
-    <div class="visual-head"><span>Vergelijking met de aarde</span><span id="planetName">Aarde</span></div>
-    <svg viewBox="0 0 600 260" role="img" aria-label="Illustratie van een planeet en een voorwerp met zwaartekrachtpijl">
+    <div class="visual-head">
+      <span>Illustratie van de planeet</span>
+      <span id="planetName">Aarde</span>
+    </div>
+    <svg viewBox="0 0 600 260" role="img" aria-label="Illustratie van een planeet">
       <defs>
-        <radialGradient id="planetGrad" cx="32%" cy="28%"><stop offset="0" stop-color="#9bd5ff"/><stop offset=".55" stop-color="#397bc2"/><stop offset="1" stop-color="#142b58"/></radialGradient>
-        <linearGradient id="arrowGrad" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#168e83"/></linearGradient>
+        <radialGradient id="planetGrad" cx="32%" cy="28%">
+          <stop offset="0" stop-color="#9bd5ff"/>
+          <stop offset=".55" stop-color="#397bc2"/>
+          <stop offset="1" stop-color="#142b58"/>
+        </radialGradient>
       </defs>
-      <circle id="planet" cx="300" cy="142" r="85" fill="url(#planetGrad)" stroke="#9ccaff" stroke-opacity=".5" stroke-width="2"/>
-      <path d="M244 112 Q270 87 292 103 T345 100 M230 153 Q260 133 281 150 T347 148 M260 183 Q290 166 321 184" fill="none" stroke="#b9e3ff" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
-      <rect x="276" y="12" width="48" height="31" rx="7" fill="#ffbd69" stroke="#ffe0ad" stroke-width="2"/>
-      <path d="M300 48 L300 78 M290 68 L300 80 L310 68" fill="none" stroke="url(#arrowGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="300" y="239" text-anchor="middle" fill="#d9e8f7" font-size="15" id="svgLabel">Aarde</text>
-      <text x="300" y="10" text-anchor="middle" fill="#ffcf8c" font-size="11">Voorwerp</text>
+      <circle id="planet" cx="300" cy="142" r="85"
+        fill="url(#planetGrad)" stroke="#9ccaff"
+        stroke-opacity=".5" stroke-width="2"/>
+      <path d="M244 112 Q270 87 292 103 T345 100
+               M230 153 Q260 133 281 150 T347 148
+               M260 183 Q290 166 321 184"
+        fill="none" stroke="#b9e3ff"
+        stroke-opacity=".25" stroke-width="10"
+        stroke-linecap="round"/>
+      <rect x="276" y="12" width="48" height="31"
+        rx="7" fill="#ffbd69" stroke="#ffe0ad" stroke-width="2"/>
+      <path d="M300 48 L300 78 M290 68 L300 80 L310 68"
+        fill="none" stroke="#5eead4" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="300" y="239" text-anchor="middle"
+        fill="#d9e8f7" font-size="15" id="svgLabel">Aarde</text>
+      <text x="300" y="10" text-anchor="middle"
+        fill="#ffcf8c" font-size="11">Voorwerp</text>
     </svg>
   </div>
-  <div class="explain" id="explanation">Op aarde is de zwaarteveldsterkte ongeveer 9,81 N/kg. Een voorwerp van 10 kg heeft daardoor een gewicht van 98,1 N.</div>
-  <div class="formula"><span><b>Gewicht:</b> Fz = m × g</span><span><b>Dichtheid:</b> ρ = M ÷ V</span><span><b>Zwaartekracht:</b> g = G × M ÷ r²</span></div>
-  <p class="note">M = massa planeet · r = straal planeet · m = massa voorwerp · G = gravitatieconstante. De simulatie rekent met een bolvormige planeet en de zwaartekracht aan het oppervlak.</p>
+
+  <div class="explain" id="explanation">
+    Op aarde is de zwaarteveldsterkte ongeveer 9,81 N/kg.
+    Een voorwerp van 10 kg heeft daardoor een gewicht van 98,1 N.
+  </div>
+
+  <div class="formula">
+    <span><b>Gewicht:</b> Fz = m × g</span>
+    <span><b>Dichtheid:</b> ρ = M ÷ V</span>
+    <span><b>Zwaartekracht:</b> g = G × M ÷ r²</span>
+  </div>
+
+  <p class="note">
+    M = massa planeet · r = straal planeet · m = massa voorwerp ·
+    G = gravitatieconstante. De simulatie rekent met een bolvormige
+    planeet en de zwaartekracht aan het oppervlak.
+  </p>
 </section>
 </div>
 
 <h2 class="section-title">3. Doe metingen en maak een tabel</h2>
+
 <section class="panel wide">
-  <p class="sub">Sla interessante uitkomsten op. Je kunt daarna alle metingen als CSV-bestand openen in Excel of Google Spreadsheets.</p>
+  <p class="sub">
+    Sla interessante uitkomsten op. Je kunt daarna alle metingen
+    als CSV-bestand openen in Excel of Google Spreadsheets.
+  </p>
+
   <div class="actions">
     <button class="btn green" id="addRow">+ Voeg huidige meting toe</button>
     <button class="btn" id="export">Exporteer CSV</button>
     <button class="btn secondary" id="clear">Wis tabel</button>
   </div>
+
   <div class="table-wrap">
-  <table><thead><tr><th>Nr.</th><th>Massa planeet (× aarde)</th><th>Straal (× aarde)</th><th>Massa voorwerp (kg)</th><th>Dichtheid (kg/m³)</th><th>g (N/kg)</th><th>Gewicht (N)</th></tr></thead><tbody id="rows"><tr id="empty"><td colspan="7" class="note">Nog geen metingen. Pas de schuifjes aan en klik op ‘Voeg huidige meting toe’.</td></tr></tbody></table>
+    <table>
+      <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Massa planeet (× aarde)</th>
+          <th>Straal (× aarde)</th>
+          <th>Massa voorwerp (kg)</th>
+          <th>Dichtheid (kg/m³)</th>
+          <th>g (N/kg)</th>
+          <th>Gewicht (N)</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr>
+          <td colspan="7" class="note">
+            Nog geen metingen. Pas de schuifjes aan en klik op
+            ‘Voeg huidige meting toe’.
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
   <p class="note" id="rowCount">0 metingen opgeslagen.</p>
 </section>
 
 <h2 class="section-title">4. Wat kun je onderzoeken?</h2>
+
 <div class="steps">
-  <div class="step"><b>Proef 1 – Meer massa</b>Houd de straal gelijk en verhoog alleen de massa van de planeet. Wat gebeurt er met g en het gewicht?</div>
-  <div class="step"><b>Proef 2 – Grotere planeet</b>Houd de massa gelijk en vergroot de straal. Wordt de zwaartekracht sterker of zwakker?</div>
-  <div class="step"><b>Proef 3 – Ander voorwerp</b>Verander alleen de massa van het voorwerp. Verandert de zwaarteveldsterkte, of alleen het gewicht?</div>
+  <div class="step">
+    <b>Proef 1 – Meer massa</b>
+    Houd de straal gelijk en verhoog alleen de massa van de planeet.
+    Wat gebeurt er met g en het gewicht?
+  </div>
+  <div class="step">
+    <b>Proef 2 – Grotere planeet</b>
+    Houd de massa gelijk en vergroot de straal.
+    Wordt de zwaartekracht sterker of zwakker?
+  </div>
+  <div class="step">
+    <b>Proef 3 – Ander voorwerp</b>
+    Verander alleen de massa van het voorwerp.
+    Verandert de zwaarteveldsterkte, of alleen het gewicht?
+  </div>
 </div>
+
 <p class="footer">PWS Zwaartekracht · Educatieve simulatie · Waarden zijn afgerond</p>
 </main>
+
 <script>
-const earthMass=5.9722e24, earthRadius=6.371e6, earthDensity=5514, G=6.67430e-11, earthG=9.80665;
-const $=id=>document.getElementById(id);
-const fmt=(n,d=2)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
-const presets={
- aarde:{mass:1,radius:1,object:10,name:'Aarde'},
- mars:{mass:0.107,radius:0.532,object:10,name:'Mars'},
- jupiter:{mass:317.8,radius:11.21,object:10,name:'Jupiter'},
- licht:{mass:2,radius:2,object:10,name:'Lichte grote planeet'},
- zwaar:{mass:2,radius:1,object:10,name:'Zware kleine planeet'}
+const earthDensity = 5514;
+const earthG = 9.80665;
+
+const $ = id => document.getElementById(id);
+
+const fmt = (n,d=2) =>
+  Number(n).toLocaleString('nl-NL',{
+    minimumFractionDigits:d,
+    maximumFractionDigits:d
+  });
+
+const presets = {
+  aarde:{mass:1,radius:1,object:10,name:'Aarde'},
+  mars:{mass:0.107,radius:0.532,object:10,name:'Mars'},
+  jupiter:{mass:317.8,radius:11.21,object:10,name:'Jupiter'},
+  licht:{mass:2,radius:2,object:10,name:'Lichte grote planeet'},
+  zwaar:{mass:2,radius:1,object:10,name:'Zware kleine planeet'}
 };
-let measurements=[];
-function values(){
- const mass=+$('planetMass').value, radius=+$('planetRadius').value, object=+$('objectMass').value;
- const volume=radius**3, density=earthDensity*(mass/volume), g=earthG*mass/(radius**2), weight=object*g;
- return {mass,radius,object,volume,density,g,weight};
+
+let measurements = [];
+
+function values() {
+  const mass = +$('planetMass').value;
+  const radius = +$('planetRadius').value;
+  const object = +$('objectMass').value;
+
+  const volume = radius ** 3;
+  const density = earthDensity * mass / volume;
+  const g = earthG * mass / (radius ** 2);
+  const weight = object * g;
+
+  return {
+    mass,radius,object,volume,density,g,weight
+  };
 }
-function update(){
- const v=values();
- $('planetMassVal').textContent=fmt(v.mass)+' × aarde';
- $('planetRadiusVal').textContent=fmt(v.radius)+' × aarde';
- $('objectMassVal').textContent=fmt(v.object,0)+' kg';
- $('gOut').textContent=fmt(v.g,2);
- $('weightOut').textContent=fmt(v.weight,1);
- $('densityOut').textContent=fmt(v.density,0);
- $('volumeOut').textContent=fmt(v.volume,2);
- const r=Math.max(42,Math.min(105,85*v.radius**.42));
- $('planet').setAttribute('r',r);
- const name=Object.values(presets).find(p=>Math.abs(p.mass-v.mass)<.001&&Math.abs(p.radius-v.radius)<.001)?.name||'Eigen planeet';
- $('planetName').textContent=name;$('svgLabel').textContent=name;
- $('explanation').textContent=`Deze planeet heeft ${fmt(v.mass)} keer de massa en ${fmt(v.radius)} keer de straal van de aarde. De zwaarteveldsterkte is ${fmt(v.g,2)} N/kg. Het voorwerp van ${fmt(v.object,0)} kg heeft daardoor een gewicht van ${fmt(v.weight,1)} N. De gemiddelde dichtheid is ${fmt(v.density,0)} kg/m³.`;
- document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset!=='custom'&&Math.abs(presets[b.dataset.preset].mass-v.mass)<.001&&Math.abs(presets[b.dataset.preset].radius-v.radius)<.001&&Math.abs(presets[b.dataset.preset].object-v.object)<.001));
+
+function update() {
+  const v = values();
+
+  $('planetMassVal').textContent =
+    fmt(v.mass) + ' × aarde';
+
+  $('planetRadiusVal').textContent =
+    fmt(v.radius) + ' × aarde';
+
+  $('objectMassVal').textContent =
+    fmt(v.object,0) + ' kg';
+
+  $('gOut').textContent = fmt(v.g,2);
+  $('weightOut').textContent = fmt(v.weight,1);
+  $('densityOut').textContent = fmt(v.density,0);
+  $('volumeOut').textContent = fmt(v.volume,2);
+
+  const r = Math.max(42,Math.min(105,85*v.radius**.42));
+  $('planet').setAttribute('r',r);
+
+  const matchingPreset = Object.values(presets).find(p =>
+    Math.abs(p.mass-v.mass)<.001 &&
+    Math.abs(p.radius-v.radius)<.001
+  );
+
+  const name = matchingPreset?.name || 'Eigen planeet';
+
+  $('planetName').textContent = name;
+  $('svgLabel').textContent = name;
+
+  $('explanation').textContent =
+    `Deze planeet heeft ${fmt(v.mass)} keer de massa en ` +
+    `${fmt(v.radius)} keer de straal van de aarde. ` +
+    `De zwaarteveldsterkte is ${fmt(v.g,2)} N/kg. ` +
+    `Het voorwerp van ${fmt(v.object,0)} kg heeft daardoor ` +
+    `een gewicht van ${fmt(v.weight,1)} N. ` +
+    `De gemiddelde dichtheid is ${fmt(v.density,0)} kg/m³.`;
 }
-['planetMass','planetRadius','objectMass'].forEach(id=>$(id).addEventListener('input',()=>{update();document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active'));}));
-function setPreset(key){
- const p=presets[key];$('planetMass').value=p.mass;$('planetRadius').value=p.radius;$('objectMass').value=p.object;update();
- document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset===key));
-}
-document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
-$('reset').addEventListener('click',()=>setPreset('aarde'));
-function renderRows(){
- const body=$('rows');body.innerHTML='';
- if(!measurements.length){body.innerHTML='<tr><td colspan="7" class="note">Nog geen metingen. Pas de schuifjes aan en klik op ‘Voeg huidige meting toe’.</td></tr>';}
- measurements.forEach((v,i)=>{
-  const tr=document.createElement('tr');
-  [i+1,fmt(v.mass),fmt(v.radius),fmt(v.object,0),fmt(v.density,0),fmt(v.g,2),fmt(v.weight,1)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});
-  body.appendChild(tr);
- });
- $('rowCount').textContent=measurements.length+' meting'+(measurements.length===1?'':'en')+' opgeslagen.';
-}
-$('addRow').addEventListener('click',()=>{measurements.push(values());renderRows();});
-$('clear').addEventListener('click',()=>{measurements=[];renderRows();});
-$('export').addEventListener('click',()=>{
- if(!measurements.length){alert('Voeg eerst minimaal één meting toe aan de tabel.');return;}
- const header=['Meting','Massa planeet (x aarde)','Straal planeet (x aarde)','Massa voorwerp (kg)','Volume planeet (x aarde)','Dichtheid (kg/m3)','Zwaarteveldsterkte g (N/kg)','Gewicht (N)'];
- const lines=[header,...measurements.map((v,i)=>[i+1,v.mass,v.radius,v.object,v.volume,v.density,v.g,v.weight])];
- // Puntkomma's werken goed met Nederlandse Excel-instellingen.
- const csv='\uFEFF'+lines.map(row=>row.map(x=>String(x).replace('.',',')).join(';')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pws-zwaartekracht-metingen.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+
+['planetMass','planetRadius','objectMass'].forEach(id => {
+  $(id).addEventListener('input',() => {
+    update();
+    document.querySelectorAll('.preset')
+      .forEach(b => b.classList.remove('active'));
+  });
 });
-update();renderRows();
+
+function setPreset(key) {
+  const p = presets[key];
+
+  $('planetMass').value = p.mass;
+  $('planetRadius').value = p.radius;
+  $('objectMass').value = p.object;
+
+  update();
+
+  document.querySelectorAll('.preset').forEach(b => {
+    b.classList.toggle('active',b.dataset.preset===key);
+  });
+}
+
+document.querySelectorAll('.preset').forEach(b => {
+  b.addEventListener('click',() => setPreset(b.dataset.preset));
+});
+
+$('reset').addEventListener('click',() => setPreset('aarde'));
+
+function renderRows() {
+  const body = $('rows');
+  body.innerHTML = '';
+
+  if (!measurements.length) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="7" class="note">
+          Nog geen metingen. Pas de schuifjes aan en klik op
+          ‘Voeg huidige meting toe’.
+        </td>
+      </tr>`;
+  }
+
+  measurements.forEach((v,i) => {
+    const tr = document.createElement('tr');
+
+    [
+      i+1,
+      fmt(v.mass),
+      fmt(v.radius),
+      fmt(v.object,0),
+      fmt(v.density,0),
+      fmt(v.g,2),
+      fmt(v.weight,1)
+    ].forEach(x => {
+      const td = document.createElement('td');
+      td.textContent = x;
+      tr.appendChild(td);
+    });
+
+    body.appendChild(tr);
+  });
+
+  $('rowCount').textContent =
+    measurements.length + ' meting' +
+    (measurements.length===1?'':'en') +
+    ' opgeslagen.';
+}
+
+$('addRow').addEventListener('click',() => {
+  measurements.push(values());
+  renderRows();
+});
+
+$('clear').addEventListener('click',() => {
+  measurements = [];
+  renderRows();
+});
+
+$('export').addEventListener('click',() => {
+  if (!measurements.length) {
+    alert('Voeg eerst minimaal één meting toe aan de tabel.');
+    return;
+  }
+
+  const header = [
+    'Meting',
+    'Massa planeet (x aarde)',
+    'Straal planeet (x aarde)',
+    'Massa voorwerp (kg)',
+    'Volume planeet (x aarde)',
+    'Dichtheid (kg/m3)',
+    'Zwaarteveldsterkte g (N/kg)',
+    'Gewicht (N)'
+  ];
+
+  const lines = [
+    header,
+    ...measurements.map((v,i) => [
+      i+1,
+      v.mass,
+      v.radius,
+      v.object,
+      v.volume,
+      v.density,
+      v.g,
+      v.weight
+    ])
+  ];
+
+  // Puntkomma's werken goed met Nederlandse Excel-instellingen.
+  const csv = '\uFEFF' + lines.map(row =>
+    row.map(x => String(x).replace('.',',')).join(';')
+  ).join('\r\n');
+
+  const blob = new Blob([csv],{
+    type:'text/csv;charset=utf-8;'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'pws-zwaartekracht-metingen.csv';
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+});
+
+update();
+renderRows();
 </script>
 </body>
 </html>
