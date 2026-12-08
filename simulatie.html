@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zwaartekracht – interactieve simulatie</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#1a2a43;--text:#edf4ff;--muted:#a9bad2;--accent:#65c7ff;--line:#2b405e;--good:#8de0b0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#172b47 0,#0b1220 55%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:42px 20px 28px;text-align:center}
+header .tag{display:inline-block;color:#9bdcff;border:1px solid #315a7c;border-radius:99px;padding:5px 12px;font-size:.82rem;letter-spacing:.04em}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:16px 0 10px}
+header p{max-width:720px;margin:auto;color:var(--muted)}
+main{max-width:1120px;margin:0 auto;padding:0 18px 48px;display:grid;gap:18px}
+.panel{background:linear-gradient(145deg,rgba(26,42,67,.97),rgba(17,30,49,.97));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 40px #0003}
+h2{font-size:1.35rem;margin:0 0 14px}
+h3{font-size:1.05rem;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:block;color:var(--muted);font-size:.92rem;margin-bottom:7px}
+select,input[type=number]{width:100%;background:#0d192a;border:1px solid #38506f;border-radius:10px;color:var(--text);padding:11px 12px;font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.value{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:#0d192a;border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:.8rem}
+.stat strong{display:block;font-size:clamp(1.2rem,3vw,1.8rem);margin-top:4px;font-variant-numeric:tabular-nums}
+.stat em{font-size:.78rem;color:var(--muted);font-style:normal}
+.scene{position:relative;min-height:320px;overflow:hidden;border-radius:14px;background:linear-gradient(#10223a,#1b4260 70%,#254b3b 70%,#183728);border:1px solid #35516e}
+.scene:before{content:"";position:absolute;left:0;right:0;bottom:29%;height:2px;background:#8bc68c}
+.planet-label{position:absolute;top:14px;left:16px;color:#c9e6ff;font-size:.88rem}
+.height-line{position:absolute;left:25%;top:70px;bottom:30%;border-left:1px dashed #b6d8ef88}
+.height-line:after{content:"";position:absolute;top:0;left:-5px;width:9px;height:9px;border-radius:50%;background:#b6d8ef}
+.ball{position:absolute;left:calc(25% - 13px);top:76px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#65c7ff 35%,#1472ad 75%);box-shadow:0 0 20px #65c7ff88;transition:top .15s}
+.ground{position:absolute;bottom:12%;left:0;right:0;text-align:center;color:#d4e8d2;font-size:.8rem}
+button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#062036;font-weight:750;font:inherit;cursor:pointer}
+button.secondary{background:#253c59;color:var(--text);border:1px solid #456080}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.formula{font-size:1.12rem;background:#0d192a;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:10px 0;color:#d9f1ff}
+.formula b{color:#fff}
+.note{color:var(--muted);font-size:.9rem}
+.explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.info{background:#0d192a;border:1px solid var(--line);border-radius:12px;padding:15px}
+.info p{margin:6px 0 0;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+th{color:#b9dfff;font-size:.88rem}
+tr.active{background:#1b3c58}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 18px 30px}
+@media(max-width:760px){.grid,.controls,.explain{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.panel{padding:17px}.scene{min-height:280px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">INTERACTIEF ONDERZOEK · NATUURKUNDE</span>
+  <h1>Hoe werkt zwaartekracht?</h1>
+  <p>Onderzoek wat er gebeurt als je een voorwerp op aarde of op een andere planeet laat vallen. Verander de planeet en de massa en bekijk direct het verschil.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Stel je onderzoek in</h2>
+    <div class="controls">
+      <div>
+        <label for="planet">Kies een planeet of hemellichaam</label>
+        <select id="planet">
+          <option value="Aarde">Aarde</option><option value="Mercurius">Mercurius</option>
+          <option value="Venus">Venus</option><option value="Maan">Maan</option>
+          <option value="Mars">Mars</option><option value="Jupiter">Jupiter</option>
+          <option value="Saturnus">Saturnus</option><option value="Uranus">Uranus</option>
+          <option value="Neptunus">Neptunus</option>
+        </select>
+      </div>
+      <div>
+        <label for="mass">Massa van het voorwerp (kg)</label>
+        <div class="range-line"><span class="note">0,1 tot 100 kg</span><span class="value" id="massValue">10 kg</span></div>
+        <input id="mass" type="range" min="0.1" max="100" step="0.1" value="10">
+      </div>
+      <div>
+        <label for="height">Valhoogte (meter)</label>
+        <div class="range-line"><span class="note">Hoogte boven de grond</span><span class="value" id="heightValue">20 m</span></div>
+        <input id="height" type="range" min="1" max="100" step="1" value="20">
+      </div>
+      <div>
+        <label for="customG">Zwaarteveldsterkte zelf instellen (N/kg)</label>
+        <div class="range-line"><span class="note">Optioneel: eigen waarde</span><span class="value" id="gValue">9,81 N/kg</span></div>
+        <input id="customG" type="range" min="0.1" max="25" step="0.01" value="9.81">
+        <button class="secondary" id="resetG" style="margin-top:8px;padding:7px 10px;font-size:.85rem">Gebruik waarde van planeet</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Zwaarteveldsterkte (g)</small><strong id="gStat">9,81</strong><em>N/kg (ook m/s²)</em></div>
+      <div class="stat"><small>Zwaartekracht op het voorwerp (Fz)</small><strong id="forceStat">98,1</strong><em>newton (N)</em></div>
+      <div class="stat"><small>Geschatte valtijd</small><strong id="timeStat">2,02</strong><em>seconden (s), zonder luchtweerstand</em></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>2. Bekijk de val</h2>
+      <div class="scene" id="scene">
+        <div class="planet-label" id="sceneLabel">Aarde · g = 9,81 N/kg</div>
+        <div class="height-line"></div>
+        <div class="ball" id="ball"></div>
+        <div class="ground">OPPERVLAKTE</div>
+      </div>
+      <div class="actions">
+        <button id="drop">Laat het voorwerp vallen</button>
+        <button class="secondary" id="reset">Opnieuw instellen</button>
+      </div>
+      <p class="note" id="animationText">De bal staat klaar. Druk op de knop om de val te starten.</p>
+    </div>
+    <div class="panel">
+      <h2>3. Wat betekenen de uitkomsten?</h2>
+      <p id="resultText">Op aarde trekt de planeet aan een voorwerp van 10 kg met een zwaartekracht van 98,1 N.</p>
+      <div class="formula"><b>Fz = m × g</b></div>
+      <p class="note">Fz = zwaartekracht in newton (N)<br>m = massa in kilogram (kg)<br>g = zwaarteveldsterkte in newton per kilogram (N/kg)</p>
+      <div class="formula"><b>valtijd = √(2 × h ÷ g)</b></div>
+      <p class="note">h = valhoogte in meter (m). Dit is een berekening voor vrije val, zonder luchtweerstand.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Vergelijk de zwaartekracht op planeten</h2>
+    <p class="note">De waarden zijn gemiddelde benaderingen aan het oppervlak. Kies een rij om die planeet in de simulatie te bekijken.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Planeet</th><th>Zwaarteveldsterkte (N/kg)</th><th>Gewicht van 10 kg (N)</th></tr></thead>
+        <tbody id="planetTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>5. Uitleg: massa, gewicht en zwaartekracht</h2>
+    <div class="explain">
+      <div class="info"><h3>Wat is zwaartekracht?</h3><p>Zwaartekracht is de aantrekkingskracht tussen voorwerpen met massa. Een planeet trekt voorwerpen naar zich toe. Daardoor vallen voorwerpen richting het oppervlak.</p></div>
+      <div class="info"><h3>Wat is massa?</h3><p>Massa geeft aan hoeveel materie een voorwerp bevat. Massa wordt gemeten in kilogram (kg) en blijft hetzelfde als je naar een andere planeet gaat.</p></div>
+      <div class="info"><h3>Wat is gewicht?</h3><p>In deze simulatie bedoelen we met gewicht de zwaartekracht op een voorwerp. Dit is een kracht en wordt gemeten in newton (N). Het gewicht verandert per planeet.</p></div>
+      <div class="info"><h3>Wat betekent N/kg?</h3><p>N/kg betekent newton per kilogram. Het geeft aan hoeveel zwaartekracht er op elke kilogram massa werkt. Op aarde is dit ongeveer 9,81 N/kg.</p></div>
+      <div class="info"><h3>Waarom verschilt zwaartekracht?</h3><p>De zwaarteveldsterkte hangt vooral af van de massa van een hemellichaam en de afstand tot het middelpunt. Een grotere massa geeft meestal een sterkere aantrekkingskracht, maar de grootte van de planeet speelt ook mee.</p></div>
+      <div class="info"><h3>Waarom valt iets niet overal even snel?</h3><p>Bij dezelfde valhoogte valt een voorwerp op een plek met een grotere zwaarteveldsterkte sneller. In deze eenvoudige simulatie negeren we luchtweerstand.</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>6. Formules en eenheden</h2>
+    <div class="formula"><b>Fz = m × g</b></div>
+    <p>Voorbeeld op aarde: een voorwerp heeft een massa van 10 kg. De zwaarteveldsterkte is 9,81 N/kg.</p>
+    <div class="formula">Fz = 10 kg × 9,81 N/kg = <b>98,1 N</b></div>
+    <p class="note">De kilogrammen vallen tegen elkaar weg: kg × N/kg = N. De eenheid van de uitkomst is dus newton.</p>
+    <div class="formula"><b>1 N/kg = 1 m/s²</b></div>
+    <p class="note">N/kg en m/s² hebben dezelfde numerieke waarde voor de zwaarteveldsterkte. N/kg beschrijft de kracht per kilogram; m/s² beschrijft de versnelling tijdens vrije val.</p>
+  </section>
+</main>
+<footer>Educatieve vereenvoudiging · Waarden zijn afgerond · Luchtweerstand en hoogteverschillen zijn niet meegenomen</footer>
+<script>
+const planets = {
+  "Mercurius":3.70,"Venus":8.87,"Aarde":9.81,"Maan":1.62,
+  "Mars":3.71,"Jupiter":24.79,"Saturnus":10.44,"Uranus":8.69,"Neptunus":11.15
+};
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => n.toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d});
+let custom = false, running = false, frame = 0;
+function currentG(){return custom ? Number($("customG").value) : planets[$("planet").value];}
+function update(){
+  const planet=$("planet").value, m=Number($("mass").value), h=Number($("height").value), g=currentG();
+  const force=m*g, time=Math.sqrt(2*h/g);
+  $("massValue").textContent=fmt(m,1)+" kg";
+  $("heightValue").textContent=h+" m";
+  $("gValue").textContent=fmt(g,2)+" N/kg";
+  $("gStat").textContent=fmt(g,2);
+  $("forceStat").textContent=fmt(force,2);
+  $("timeStat").textContent=fmt(time,2);
+  $("sceneLabel").textContent=(custom?"Zelf ingestelde zwaartekracht":planet)+" · g = "+fmt(g,2)+" N/kg";
+  $("resultText").textContent=`Bij een massa van ${fmt(m,1)} kg en een zwaarteveldsterkte van ${fmt(g,2)} N/kg is de zwaartekracht ${fmt(force,2)} N. De massa blijft hetzelfde, maar het gewicht verandert als je een andere planeet kiest.`;
+  $("customG").disabled=!custom;
+  $("resetG").disabled=!custom;
+  resetBall();
+  renderTable();
+}
+function resetBall(){
+  running=false; cancelAnimationFrame(frame);
+  $("ball").style.top="76px";
+  $("drop").disabled=false;
+  $("animationText").textContent="De bal staat klaar. Druk op de knop om de val te starten.";
+}
+function renderTable(){
+  const chosen=$("planet").value, m=Number($("mass").value);
+  $("planetTable").innerHTML=Object.entries(planets).map(([name,g])=>
+    `<tr class="${!custom&&name===chosen?'active':''}" data-planet="${name}" tabindex="0"><td>${name}</td><td>${fmt(g,2)}</td><td>${fmt(m*g,2)}</td></tr>`
+  ).join("");
+  document.querySelectorAll("#planetTable tr").forEach(row=>{
+    const choose=()=>{$("planet").value=row.dataset.planet;custom=false;$("customG").value=planets[row.dataset.planet];update();};
+    row.addEventListener("click",choose);
+    row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
+  });
+}
+function dropBall(){
+  if(running)return;
+  running=true;$("drop").disabled=true;
+  const g=currentG(), h=Number($("height").value), duration=Math.sqrt(2*h/g);
+  const start=performance.now(), maxTop=76, endTop=$("scene").clientHeight-($("ball").offsetHeight+45);
+  function step(now){
+    const t=Math.min((now-start)/1000,duration);
+    const fraction=Math.min(1,(0.5*g*t*t)/h);
+    $("ball").style.top=(maxTop+(endTop-maxTop)*fraction)+"px";
+    $("animationText").textContent=t<duration?`De bal valt… ${fmt(t,2)} seconde verstreken.`:`De bal heeft de grond bereikt na ongeveer ${fmt(duration,2)} seconde.`;
+    if(t<duration){frame=requestAnimationFrame(step);}else{running=false;$("drop").disabled=false;}
+  }
+  frame=requestAnimationFrame(step);
+}
+$("planet").addEventListener("change",()=>{custom=false;$("customG").value=planets[$("planet").value];update();});
+$("mass").addEventListener("input",update);
+$("height").addEventListener("input",update);
+$("customG").addEventListener("input",()=>{custom=true;update();});
+$("resetG").addEventListener("click",()=>{custom=false;$("customG").value=planets[$("planet").value];update();});
+$("drop").addEventListener("click",dropBall);
+$("reset").addEventListener("click",resetBall);
+update();
+</script>
+</body>
+</html>
